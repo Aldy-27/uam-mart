@@ -1,58 +1,143 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIM Kopma (UAM Mart)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Informasi Manajemen Koperasi Mahasiswa (**UAM Mart**) berbasis **Laravel** untuk mengelola pembelian (PO, GRN dengan QC, Pembelian Langsung, Retur Vendor), persediaan (Kartu Stok, Stok Keluar Manual, Stock Opname, Notifikasi Stok Rendah), penjualan kasir/POS tunai (termasuk Void & Retur Pembeli), serta pengelolaan barang titipan/konsinyasi (Penerimaan, Setoran Penitip, & Retur Titipan).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Prasyarat Sistem
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Pastikan perangkat Anda sudah terpasang:
+- **PHP** `^8.3` (disarankan menggunakan [Laragon](https://laragon.org/) atau XAMPP versi terbaru)
+- **Composer**
+- **Database**: MySQL / MariaDB atau PostgreSQL
+- **Node.js & npm** (untuk build aset frontend)
+- **Git** (opsional jika menggunakan metode download ZIP)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Langkah 1: Ambil Source Code Project
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Pilih salah satu cara berikut:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Opsi A: Menggunakan Git (Disarankan untuk Kolaborasi)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+1. Buka terminal / PowerShell di folder kerja Anda (misalnya `D:\Coding\Laravel\`), lalu jalankan:
+   ```bash
+   git clone https://github.com/Aldy-27/uam-mart.git
+   cd uam-mart
+   ```
+2. Jika sudah pernah *clone* sebelumnya dan ingin mengambil pembaruan terbaru dari rekan tim:
+   ```bash
+   git pull origin main
+   ```
 
-## Agentic Development
+### Opsi B: Download Format ZIP
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+1. Buka halaman repository GitHub: `https://github.com/Aldy-27/uam-mart`
+2. Klik tombol hijau **Code** → pilih **Download ZIP**.
+3. Ekstrak file ZIP ke folder kerja Anda (misalnya `D:\Coding\Laravel\uam-mart`).
+4. Buka terminal / PowerShell dan masuk ke folder hasil ekstrak:
+   ```bash
+   cd D:\Coding\Laravel\uam-mart
+   ```
 
+---
+
+## Langkah 2: Instalasi & Konfigurasi Project
+
+Jalankan perintah berikut secara berurutan dari dalam folder project:
+
+1. **Install dependensi PHP (Composer):**
+   ```bash
+   composer install
+   ```
+
+2. **Buat file `.env` dari `.env.example`:**
+   - Di **Windows PowerShell / CMD**:
+     ```powershell
+     copy .env.example .env
+     ```
+   - Di **Git Bash / Linux / macOS**:
+     ```bash
+     cp .env.example .env
+     ```
+
+3. **Generate Application Key:**
+   ```bash
+   php artisan key:generate
+   ```
+
+4. **Konfigurasi Database di `.env`:**
+   Buka file `.env` dan sesuaikan pengaturan database Anda (contoh untuk MySQL di Laragon):
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=uam_mart
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+   > Pastikan Anda sudah membuat database kosong bernama **`uam_mart`** di MySQL (via phpMyAdmin, HeidiSQL, atau terminal MySQL).
+
+5. **Jalankan Migrasi Database:**
+   ```bash
+   php artisan migrate
+   ```
+   Perintah berguna lainnya terkait migrasi:
+   - Cek status migrasi: `php artisan migrate:status`
+   - Reset & migrasi ulang dari awal *(hati-hati: menghapus seluruh data)*: `php artisan migrate:fresh`
+
+6. **Install & Build Aset Frontend (Opsional / Jika dibutuhkan UI):**
+   ```bash
+   npm install
+   npm run build
+   ```
+   *(Atau jalankan `npm run dev` selama masa pengembangan agar perubahan CSS/JS otomatis ter-compile).*
+
+---
+
+## Langkah 3: Menjalankan Aplikasi
+
+Jalankan server lokal Laravel:
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan serve
+```
+Lalu buka browser dan akses:
+```text
+http://127.0.0.1:8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+> **Tips:** Jika menggunakan `composer run dev`, Laravel akan menjalankan server, queue, dan Vite sekaligus.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Alur Kolaborasi Git (Untuk Tim)
 
-## Code of Conduct
+Setiap kali ingin mulai mengerjakan atau mengirim perubahan:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. **Ambil update terbaru sebelum mulai:**
+   ```bash
+   git pull origin main
+   ```
+   *(Jika ada file migration baru dari rekan tim, jalankan `php artisan migrate` dan jika ada package baru jalankan `composer install`).*
 
-## Security Vulnerabilities
+2. **Cek perubahan yang Anda buat:**
+   ```bash
+   git status
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3. **Simpan & kirim perubahan ke GitHub:**
+   ```bash
+   git add .
+   git commit -m "Jelaskan perubahan yang dibuat"
+   git push origin main
+   ```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Dokumentasi Proyek
+
+Seluruh dokumen perancangan tersedia di folder `doc/`:
+- `doc/Laporan_Lengkap_UAM_Mart.docx` — Laporan Perancangan Lengkap (Fitur, Role, Aturan Bisnis, Arsitektur, Flowchart)
+- `doc/ERD_UAM_Mart.md` — Entity Relationship Diagram (ERD) lengkap 28 tabel bisnis
+- `doc/Presentasi_UAM_Mart.pptx` — Slide presentasi perancangan sistem
