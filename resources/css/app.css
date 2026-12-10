@@ -1,9 +1,241 @@
-@import 'tailwindcss';
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+:root {
+    --uam-sage: #7A9E7E;
+    --uam-sage-dark: #5F7F63;
+    --uam-sage-deeper: #456149;
+    --uam-sage-soft: #EEF4EF;
+    --uam-yellow: #F4C430;
+    --uam-yellow-hover: #E0B11F;
+    --uam-orange: #F4A261;
+    --uam-orange-hover: #E58F4B;
+    --uam-ink: #1F2A20;
+    --uam-muted: #526354;
+    --uam-surface: #F6F8F6;
+    --uam-border: #D8E2D9;
+    --uam-sidebar-width: 268px;
+}
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+body {
+    background-color: var(--uam-surface);
+    color: var(--uam-ink);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.5;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--uam-sage-deeper);
+    outline-offset: 2px;
+}
+
+.form-control,
+.form-select {
+    border-color: #9FB0A1;
+    color: var(--uam-ink);
+    min-height: 44px;
+    font-size: max(1rem, 1em);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--uam-sage-dark);
+    box-shadow: 0 0 0 0.2rem rgba(95, 127, 99, 0.25);
+}
+
+.form-check-input {
+    accent-color: var(--uam-sage-dark);
+}
+
+.form-check-input:checked {
+    background-color: var(--uam-sage-dark);
+    border-color: var(--uam-sage-dark);
+}
+
+.btn {
+    min-height: 42px;
+    font-weight: 500;
+}
+
+.btn-sm {
+    min-height: 34px;
+}
+
+.btn-uam-primary {
+    background-color: var(--uam-sage-dark);
+    border-color: var(--uam-sage-dark);
+    color: #FFFFFF;
+}
+
+.btn-uam-primary:hover,
+.btn-uam-primary:focus {
+    background-color: var(--uam-sage-deeper);
+    border-color: var(--uam-sage-deeper);
+    color: #FFFFFF;
+}
+
+.btn-uam-cta {
+    background-color: var(--uam-orange);
+    border-color: var(--uam-orange);
+    color: var(--uam-ink);
+    font-weight: 600;
+}
+
+.btn-uam-cta:hover,
+.btn-uam-cta:focus {
+    background-color: var(--uam-orange-hover);
+    border-color: var(--uam-orange-hover);
+    color: var(--uam-ink);
+}
+
+.btn-uam-accent {
+    background-color: var(--uam-yellow);
+    border-color: var(--uam-yellow);
+    color: var(--uam-ink);
+    font-weight: 600;
+}
+
+.btn-uam-accent:hover,
+.btn-uam-accent:focus {
+    background-color: var(--uam-yellow-hover);
+    border-color: var(--uam-yellow-hover);
+    color: var(--uam-ink);
+}
+
+.badge-uam-sage {
+    background-color: var(--uam-sage-soft);
+    color: var(--uam-sage-deeper);
+    border: 1px solid var(--uam-border);
+}
+
+.badge-uam-yellow {
+    background-color: var(--uam-yellow);
+    color: var(--uam-ink);
+}
+
+.badge-uam-orange {
+    background-color: var(--uam-orange);
+    color: var(--uam-ink);
+}
+
+/* App Shell */
+.uam-shell {
+    min-height: 100vh;
+    display: flex;
+}
+
+.uam-sidebar {
+    width: var(--uam-sidebar-width);
+    background-color: var(--uam-sage-dark);
+    color: #FFFFFF;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.uam-sidebar .uam-brand {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.uam-sidebar .uam-nav-section {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    padding: 1rem 1.25rem 0.35rem;
+}
+
+.uam-sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.92);
+    padding: 0.6rem 1.25rem;
+    border-radius: 0.5rem;
+    margin: 0.125rem 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.94rem;
+    transition: background-color 0.15s ease;
+}
+
+.uam-sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+}
+
+.uam-sidebar .nav-link.active {
+    background-color: var(--uam-yellow);
+    color: var(--uam-ink);
+    font-weight: 600;
+}
+
+.uam-sidebar .nav-link.disabled {
+    color: rgba(255, 255, 255, 0.52);
+    cursor: not-allowed;
+}
+
+.uam-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.uam-topbar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--uam-border);
+    padding: 0.75rem 1.5rem;
+}
+
+.uam-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--uam-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(31, 42, 32, 0.04);
+}
+
+.uam-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+/* Guest / Auth Shell */
+.uam-guest-shell {
+    min-height: 100vh;
+    background: linear-gradient(155deg, var(--uam-sage-soft) 0%, #FFFFFF 55%, #FDF5E6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.uam-auth-card {
+    width: 100%;
+    max-width: 440px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--uam-border);
+    border-radius: 1rem;
+    box-shadow: 0 12px 32px rgba(31, 42, 32, 0.08);
+    overflow: hidden;
+}
+
+.uam-auth-header {
+    background-color: var(--uam-sage-dark);
+    color: #FFFFFF;
+    padding: 1.5rem 1.75rem;
+}
+
+.uam-auth-accent-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--uam-yellow) 0%, var(--uam-orange) 100%);
 }
