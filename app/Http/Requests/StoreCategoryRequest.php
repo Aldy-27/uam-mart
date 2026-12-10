@@ -31,7 +31,9 @@ class StoreCategoryRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama kategori wajib diisi.',
+            'name.max' => 'Nama kategori maksimal 255 karakter.',
             'name.unique' => 'Nama kategori ini sudah ada.',
+            'description.max' => 'Keterangan kategori maksimal 1000 karakter.',
         ];
     }
 }
