@@ -122,10 +122,18 @@
                 </p>
 
                 <div class="d-grid gap-2">
+                    <a href="{{ route('products.index') }}" class="btn btn-uam-primary text-start d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-box-seam me-2" aria-hidden="true"></i>Master Barang &amp; Stok</span>
+                        <span class="badge bg-white text-dark">{{ $stats['active_products_count'] }} aktif</span>
+                    </a>
+                    <a href="{{ route('vendors.index') }}" class="btn btn-outline-secondary text-start d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-truck me-2" aria-hidden="true"></i>Master Vendor &amp; Penitip</span>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </a>
                     @if ($user->isAdminKasir())
-                        <a href="{{ route('users.index') }}" class="btn btn-uam-primary text-start d-flex justify-content-between align-items-center">
+                        <a href="{{ route('users.index') }}" class="btn btn-outline-secondary text-start d-flex justify-content-between align-items-center">
                             <span><i class="bi bi-people me-2" aria-hidden="true"></i>Kelola Akun Pengguna</span>
-                            <span class="badge bg-white text-dark">{{ $stats['active_users_count'] }} aktif</span>
+                            <span class="badge badge-uam-sage">{{ $stats['active_users_count'] }} aktif</span>
                         </a>
                     @endif
                 </div>

@@ -78,5 +78,25 @@ class Vendor extends Model
     {
         return $this->hasMany(ConsignmentAdjustment::class, 'consignor_id');
     }
+
+    public function typeLabel(): string
+    {
+        return match ($this->type) {
+            self::TYPE_VENDOR => 'Vendor',
+            self::TYPE_PENITIP => 'Penitip',
+            default => ucfirst((string) $this->type),
+        };
+    }
+
+    public function hasUsageHistory(): bool
+    {
+        return $this->products()->exists()
+            || $this->purchaseOrders()->exists()
+            || $this->grns()->exists()
+            || $this->vendorReturns()->exists()
+            || $this->consignmentReceipts()->exists()
+            || $this->consignmentReturns()->exists()
+            || $this->consignmentSettlements()->exists();
+    }
 }
 

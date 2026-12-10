@@ -89,5 +89,30 @@ class Product extends Model
     {
         return $this->hasMany(LowStockNotification::class);
     }
+
+    public function ownershipLabel(): string
+    {
+        return match ($this->ownership_type) {
+            self::OWNERSHIP_KOPMA => 'Milik Kopma',
+            self::OWNERSHIP_TITIPAN => 'Titipan',
+            default => ucfirst((string) $this->ownership_type),
+        };
+    }
+
+    public function consignmentMargin(): float
+    {
+        return round((float) $this->selling_price - (float) $this->consignment_price, 2);
+    }
+
+    public function isLowStock(): bool
+    {
+        return $this->isKopma() && $this->is_active && $this->stock <= $this->min_stock;
+    }
+
+    public function hasStockOrTransactionHistory(): bool
+    {
+        return $this->stock > 0
+            || $this->stockMovements()->exists();
+    }
 }
 

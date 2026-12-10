@@ -34,16 +34,22 @@
     <div class="uam-nav-section">Master &amp; Persediaan</div>
     <ul class="nav flex-column">
         <li class="nav-item">
-            <span class="nav-link disabled" aria-disabled="true">
+            <a class="nav-link {{ request()->routeIs('vendors.*') ? 'active' : '' }}" href="{{ route('vendors.index') }}">
                 <i class="bi bi-truck" aria-hidden="true"></i>
-                <span>Vendor &amp; Penitip <small class="ms-1 opacity-75">(Fase 2)</small></span>
-            </span>
+                <span>Vendor &amp; Penitip</span>
+            </a>
         </li>
         <li class="nav-item">
-            <span class="nav-link disabled" aria-disabled="true">
+            <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">
+                <i class="bi bi-tags" aria-hidden="true"></i>
+                <span>Kategori Barang</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">
                 <i class="bi bi-box-seam" aria-hidden="true"></i>
-                <span>Barang &amp; Stok <small class="ms-1 opacity-75">(Fase 2)</small></span>
-            </span>
+                <span>Barang &amp; Stok</span>
+            </a>
         </li>
         <li class="nav-item">
             <span class="nav-link disabled" aria-disabled="true">
