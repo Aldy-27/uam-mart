@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Vendor;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,7 +19,6 @@ class StoreVendorRequest extends FormRequest
     {
         return [
             'code' => ['nullable', 'string', 'max:50', Rule::unique('vendors', 'code')],
-            'type' => ['required', 'string', Rule::in([Vendor::TYPE_VENDOR, Vendor::TYPE_PENITIP])],
             'name' => ['required', 'string', 'max:255'],
             'whatsapp' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:1000'],
@@ -35,11 +33,8 @@ class StoreVendorRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'code.unique' => 'Kode vendor/penitip ini sudah digunakan.',
-            'type.required' => 'Jenis mitra (Vendor atau Penitip) wajib dipilih.',
-            'type.in' => 'Jenis mitra tidak valid.',
-            'name.required' => 'Nama vendor/penitip wajib diisi.',
+            'code.unique' => 'Kode vendor ini sudah digunakan.',
+            'name.required' => 'Nama vendor wajib diisi.',
         ];
     }
 }
-

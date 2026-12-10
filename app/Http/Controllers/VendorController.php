@@ -20,10 +20,11 @@ class VendorController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
-        $type = (string) $request->query('type', '');
         $status = (string) $request->query('status', '');
+        $perPage = $this->resolvePerPage($request);
 
         $vendors = Vendor::query()
+            ->onlyVendors()
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.Str::lower($search).'%';
                 $query->where(function ($nested) use ($like): void {
@@ -32,9 +33,6 @@ class VendorController extends Controller
                         ->orWhereRaw('LOWER(COALESCE(whatsapp, \'\')) LIKE ?', [$like]);
                 });
             })
-            ->when(in_array($type, [Vendor::TYPE_VENDOR, Vendor::TYPE_PENITIP], true), function ($query) use ($type): void {
-                $query->where('type', $type);
-            })
             ->when($status === 'active', function ($query): void {
                 $query->where('is_active', true);
             })
@@ -42,34 +40,27 @@ class VendorController extends Controller
                 $query->where('is_active', false);
             })
             ->orderByDesc('is_active')
-            ->orderBy('type')
             ->orderBy('name')
-            ->paginate(12)
+            ->paginate($perPage)
             ->withQueryString();
 
         $summary = [
-            'vendor_active' => Vendor::query()->onlyVendors()->active()->count(),
-            'penitip_active' => Vendor::query()->onlyConsignors()->active()->count(),
+            'active' => Vendor::query()->onlyVendors()->active()->count(),
+            'inactive' => Vendor::query()->onlyVendors()->where('is_active', false)->count(),
         ];
 
         return view('vendors.index', [
             'vendors' => $vendors,
             'search' => $search,
-            'type' => $type,
             'status' => $status,
+            'perPage' => $perPage,
             'summary' => $summary,
         ]);
     }
 
-    public function create(Request $request): View
+    public function create(): View
     {
-        $defaultType = in_array($request->query('type'), [Vendor::TYPE_VENDOR, Vendor::TYPE_PENITIP], true)
-            ? (string) $request->query('type')
-            : Vendor::TYPE_VENDOR;
-
-        return view('vendors.create', [
-            'defaultType' => $defaultType,
-        ]);
+        return view('vendors.create');
     }
 
     public function store(StoreVendorRequest $request): RedirectResponse
@@ -78,15 +69,14 @@ class VendorController extends Controller
         $code = trim((string) ($validated['code'] ?? ''));
 
         if ($code === '') {
-            $prefix = $validated['type'] === Vendor::TYPE_PENITIP ? 'PNT' : 'VND';
-            $code = $this->documentNumberService->generateMasterCode($prefix, 'vendors', 'code');
+            $code = $this->documentNumberService->generateMasterCode('VND', 'vendors', 'code');
         } else {
             $code = Str::upper($code);
         }
 
         Vendor::query()->create([
             'code' => $code,
-            'type' => $validated['type'],
+            'type' => Vendor::TYPE_VENDOR,
             'name' => trim($validated['name']),
             'whatsapp' => filled($validated['whatsapp'] ?? null) ? trim((string) $validated['whatsapp']) : null,
             'address' => filled($validated['address'] ?? null) ? trim((string) $validated['address']) : null,
@@ -96,17 +86,17 @@ class VendorController extends Controller
 
         return redirect()
             ->route('vendors.index')
-            ->with('success', 'Data vendor/penitip berhasil ditambahkan.');
+            ->with('success', 'Data vendor berhasil ditambahkan.');
     }
 
     public function show(Vendor $vendor): View
     {
+        $this->ensureIsVendor($vendor);
+
         $vendor->loadCount([
-            'products',
             'purchaseOrders',
             'grns',
-            'consignmentReceipts',
-            'consignmentSettlements',
+            'vendorReturns',
         ]);
 
         return view('vendors.show', [
@@ -116,27 +106,22 @@ class VendorController extends Controller
 
     public function edit(Vendor $vendor): View
     {
+        $this->ensureIsVendor($vendor);
+
         return view('vendors.edit', [
             'vendor' => $vendor,
-            'hasUsageHistory' => $vendor->hasUsageHistory(),
         ]);
     }
 
     public function update(UpdateVendorRequest $request, Vendor $vendor): RedirectResponse
     {
+        $this->ensureIsVendor($vendor);
+
         $validated = $request->validated();
-
-        if ($vendor->type !== $validated['type'] && $vendor->hasUsageHistory()) {
-            return back()
-                ->withInput()
-                ->with('error', 'Jenis mitra tidak dapat diubah karena sudah digunakan pada produk atau transaksi.');
-        }
-
         $code = trim((string) ($validated['code'] ?? ''));
 
         $vendor->update([
             'code' => $code !== '' ? Str::upper($code) : $vendor->code,
-            'type' => $validated['type'],
             'name' => trim($validated['name']),
             'whatsapp' => filled($validated['whatsapp'] ?? null) ? trim((string) $validated['whatsapp']) : null,
             'address' => filled($validated['address'] ?? null) ? trim((string) $validated['address']) : null,
@@ -146,11 +131,13 @@ class VendorController extends Controller
 
         return redirect()
             ->route('vendors.index')
-            ->with('success', "Data {$vendor->name} berhasil diperbarui.");
+            ->with('success', "Data vendor {$vendor->name} berhasil diperbarui.");
     }
 
     public function toggleStatus(Vendor $vendor): RedirectResponse
     {
+        $this->ensureIsVendor($vendor);
+
         $nextStatus = ! $vendor->is_active;
         $vendor->update(['is_active' => $nextStatus]);
 
@@ -158,7 +145,11 @@ class VendorController extends Controller
 
         return redirect()
             ->route('vendors.index')
-            ->with('success', "{$vendor->typeLabel()} {$vendor->name} berhasil {$statusText}.");
+            ->with('success', "Vendor {$vendor->name} berhasil {$statusText}.");
+    }
+
+    private function ensureIsVendor(Vendor $vendor): void
+    {
+        abort_unless($vendor->type === Vendor::TYPE_VENDOR, 404);
     }
 }
-

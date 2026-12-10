@@ -127,7 +127,11 @@
                         <span class="badge bg-white text-dark">{{ $stats['active_products_count'] }} aktif</span>
                     </a>
                     <a href="{{ route('vendors.index') }}" class="btn btn-outline-secondary text-start d-flex justify-content-between align-items-center">
-                        <span><i class="bi bi-truck me-2" aria-hidden="true"></i>Master Vendor &amp; Penitip</span>
+                        <span><i class="bi bi-truck me-2" aria-hidden="true"></i>Master Vendor</span>
+                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </a>
+                    <a href="{{ route('consignors.index') }}" class="btn btn-outline-secondary text-start d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-person-badge me-2" aria-hidden="true"></i>Master Penitip</span>
                         <i class="bi bi-chevron-right" aria-hidden="true"></i>
                     </a>
                     @if ($user->isAdminKasir())

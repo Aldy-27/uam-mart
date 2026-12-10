@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ConsignorController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserManagementController;
@@ -26,6 +27,7 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     // Read-only master routes accessible by both Admin/Kasir and Pemilik
     Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
+    Route::get('/consignors', [ConsignorController::class, 'index'])->name('consignors.index');
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
@@ -44,6 +46,12 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         Route::put('/vendors/{vendor}', [VendorController::class, 'update'])->name('vendors.update');
         Route::patch('/vendors/{vendor}/toggle-status', [VendorController::class, 'toggleStatus'])->name('vendors.toggle-status');
 
+        Route::get('/consignors/create', [ConsignorController::class, 'create'])->name('consignors.create');
+        Route::post('/consignors', [ConsignorController::class, 'store'])->name('consignors.store');
+        Route::get('/consignors/{consignor}/edit', [ConsignorController::class, 'edit'])->name('consignors.edit');
+        Route::put('/consignors/{consignor}', [ConsignorController::class, 'update'])->name('consignors.update');
+        Route::patch('/consignors/{consignor}/toggle-status', [ConsignorController::class, 'toggleStatus'])->name('consignors.toggle-status');
+
         Route::get('/categories/create', [CategoryController::class, 'create'])->name('categories.create');
         Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
         Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
@@ -59,5 +67,6 @@ Route::middleware(['auth', 'active'])->group(function (): void {
 
     // Detail routes placed after /create to avoid route model binding conflicts
     Route::get('/vendors/{vendor}', [VendorController::class, 'show'])->name('vendors.show');
+    Route::get('/consignors/{consignor}', [ConsignorController::class, 'show'])->name('consignors.show');
     Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
 });

@@ -17,6 +17,7 @@ class UserManagementController extends Controller
         $search = trim((string) $request->query('q', ''));
         $role = (string) $request->query('role', '');
         $status = (string) $request->query('status', '');
+        $perPage = $this->resolvePerPage($request);
 
         $users = User::query()
             ->when($search !== '', function ($query) use ($search): void {
@@ -37,7 +38,7 @@ class UserManagementController extends Controller
             })
             ->orderByDesc('is_active')
             ->orderBy('name')
-            ->paginate(10)
+            ->paginate($perPage)
             ->withQueryString();
 
         $activeAdminCount = User::query()
@@ -50,6 +51,7 @@ class UserManagementController extends Controller
             'search' => $search,
             'role' => $role,
             'status' => $status,
+            'perPage' => $perPage,
             'activeAdminCount' => $activeAdminCount,
         ]);
     }

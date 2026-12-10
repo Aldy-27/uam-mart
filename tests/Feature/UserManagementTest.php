@@ -102,5 +102,21 @@ class UserManagementTest extends TestCase
 
         $this->assertTrue($otherAdmin->fresh()->is_active);
     }
+
+    public function test_user_management_supports_pagination(): void
+    {
+        $admin = User::factory()->adminKasir()->create(['name' => 'Admin 00']);
+        User::factory()->count(11)->pemilik()->create();
+
+        $this->actingAs($admin)
+            ->get(route('users.index'))
+            ->assertOk()
+            ->assertSee('Halaman <strong>1</strong> dari <strong>2</strong>', false);
+
+        $this->actingAs($admin)
+            ->get(route('users.index', ['per_page' => 15]))
+            ->assertOk()
+            ->assertSee('Halaman <strong>1</strong> dari <strong>1</strong>', false);
+    }
 }
 

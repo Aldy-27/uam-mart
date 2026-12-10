@@ -143,5 +143,49 @@ class ProductAndCategoryManagementTest extends TestCase
         $this->actingAs($pemilik)->get(route('products.create'))->assertForbidden();
         $this->actingAs($pemilik)->patch(route('products.toggle-status', $product))->assertForbidden();
     }
+
+    public function test_categories_and_products_support_pagination_and_per_page(): void
+    {
+        $admin = User::factory()->adminKasir()->create();
+
+        for ($i = 1; $i <= 12; $i++) {
+            Category::query()->create([
+                'name' => sprintf('Kategori %02d', $i),
+                'is_active' => true,
+            ]);
+
+            Product::query()->create([
+                'code' => sprintf('KPM-%03d', $i),
+                'name' => sprintf('Produk %02d', $i),
+                'unit' => 'pcs',
+                'ownership_type' => Product::OWNERSHIP_KOPMA,
+                'selling_price' => 5000,
+                'stock' => 10,
+                'min_stock' => 2,
+                'is_active' => true,
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('categories.index'))
+            ->assertOk()
+            ->assertSee('Halaman <strong>1</strong> dari <strong>2</strong>', false);
+
+        $this->actingAs($admin)
+            ->get(route('categories.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Kategori 12');
+
+        $this->actingAs($admin)
+            ->get(route('products.index'))
+            ->assertOk()
+            ->assertSee('Halaman <strong>1</strong> dari <strong>2</strong>', false);
+
+        $this->actingAs($admin)
+            ->get(route('products.index', ['per_page' => 25]))
+            ->assertOk()
+            ->assertSee('Halaman <strong>1</strong> dari <strong>1</strong>', false)
+            ->assertSee('Produk 12');
+    }
 }
 

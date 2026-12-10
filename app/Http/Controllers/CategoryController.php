@@ -16,6 +16,7 @@ class CategoryController extends Controller
     {
         $search = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', '');
+        $perPage = $this->resolvePerPage($request);
 
         $categories = Category::query()
             ->withCount('products')
@@ -31,13 +32,14 @@ class CategoryController extends Controller
             })
             ->orderByDesc('is_active')
             ->orderBy('name')
-            ->paginate(12)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('categories.index', [
             'categories' => $categories,
             'search' => $search,
             'status' => $status,
+            'perPage' => $perPage,
         ]);
     }
 

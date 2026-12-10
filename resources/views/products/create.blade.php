@@ -197,7 +197,7 @@
                             </select>
                             @if ($consignors->isEmpty())
                                 <div class="form-text text-danger">
-                                    Belum ada Penitip aktif. Tambahkan dulu di <a href="{{ route('vendors.create', ['type' => 'penitip']) }}">Master Vendor &amp; Penitip</a>.
+                                    Belum ada Penitip aktif. Tambahkan dulu di <a href="{{ route('consignors.create') }}">Master Penitip</a>.
                                 </div>
                             @endif
                             @error('consignor_id')

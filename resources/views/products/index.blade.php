@@ -73,11 +73,19 @@
                             <option value="low_stock" @selected($status === 'low_stock')>Stok Kritis</option>
                         </select>
                     </div>
-                    <div class="col-6 col-md-2 d-flex gap-2">
+                    <div class="col-6 col-md-2">
+                        <label for="per-page-filter" class="form-label small fw-semibold mb-1">Per Halaman</label>
+                        <select id="per-page-filter" name="per_page" class="form-select form-select-sm">
+                            @foreach ([10, 15, 25, 50] as $size)
+                                <option value="{{ $size }}" @selected(($perPage ?? 10) === $size)>{{ $size }} data</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-auto d-flex gap-2">
                         <button type="submit" class="btn btn-uam-primary btn-sm">
                             <i class="bi bi-search me-1" aria-hidden="true"></i>Filter
                         </button>
-                        @if ($search !== '' || $ownership !== '' || $categoryId !== '' || $status !== '')
+                        @if ($search !== '' || $ownership !== '' || $categoryId !== '' || $status !== '' || ($perPage ?? 10) !== 10)
                             <a href="{{ route('products.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
                         @endif
                     </div>
@@ -190,11 +198,7 @@
             </table>
         </div>
 
-        @if ($products->hasPages())
-            <div class="mt-3">
-                {{ $products->links() }}
-            </div>
-        @endif
+        @include('layouts.partials.pagination', ['paginator' => $products])
     </div>
 @endsection
 

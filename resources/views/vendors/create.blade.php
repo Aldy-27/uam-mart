@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Vendor / Penitip')
-@section('page-title', 'Tambah Vendor atau Penitip')
-@section('page-subtitle', 'Penitip tidak akan muncul pada pilihan vendor di Purchase Order (PO)')
+@section('title', 'Tambah Vendor')
+@section('page-title', 'Tambah Vendor Baru')
+@section('page-subtitle', 'Pemasok barang milik Kopma yang akan muncul pada pilihan Purchase Order (PO)')
 
 @section('content')
     <div class="row justify-content-center">
@@ -11,54 +11,9 @@
                 <form method="POST" action="{{ route('vendors.store') }}" data-prevent-double-submit>
                     @csrf
 
-                    <fieldset class="mb-3">
-                        <legend class="form-label fw-semibold fs-6 mb-2">
-                            Jenis Mitra <span class="text-danger" aria-hidden="true">*</span>
-                        </legend>
-                        <div class="row g-2">
-                            <div class="col-12 col-md-6">
-                                <div class="form-check border rounded p-3 ps-5 h-100">
-                                    <input
-                                        id="type_vendor"
-                                        name="type"
-                                        type="radio"
-                                        value="{{ \App\Models\Vendor::TYPE_VENDOR }}"
-                                        class="form-check-input"
-                                        @checked(old('type', $defaultType) === \App\Models\Vendor::TYPE_VENDOR)
-                                        required
-                                    >
-                                    <label for="type_vendor" class="form-check-label d-block">
-                                        <span class="fw-semibold d-block">Vendor (Pemasok Kopma)</span>
-                                        <span class="small text-secondary">Dipakai untuk Purchase Order (PO), GRN, dan Retur Vendor.</span>
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-6">
-                                <div class="form-check border rounded p-3 ps-5 h-100">
-                                    <input
-                                        id="type_penitip"
-                                        name="type"
-                                        type="radio"
-                                        value="{{ \App\Models\Vendor::TYPE_PENITIP }}"
-                                        class="form-check-input"
-                                        @checked(old('type', $defaultType) === \App\Models\Vendor::TYPE_PENITIP)
-                                        required
-                                    >
-                                    <label for="type_penitip" class="form-check-label d-block">
-                                        <span class="fw-semibold d-block">Penitip (Barang Titipan)</span>
-                                        <span class="small text-secondary">Dipakai untuk Penerimaan Titipan, Setoran Penitip, dan Retur Titipan.</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-                        @error('type')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
-                        @enderror
-                    </fieldset>
-
                     <div class="row g-3 mb-3">
                         <div class="col-12 col-md-4">
-                            <label for="code" class="form-label fw-semibold">Kode <span class="text-secondary fw-normal">(opsional)</span></label>
+                            <label for="code" class="form-label fw-semibold">Kode Vendor <span class="text-secondary fw-normal">(opsional)</span></label>
                             <input
                                 id="code"
                                 name="code"
@@ -79,7 +34,7 @@
 
                         <div class="col-12 col-md-8">
                             <label for="name" class="form-label fw-semibold">
-                                Nama Vendor / Penitip <span class="text-danger" aria-hidden="true">*</span>
+                                Nama Vendor <span class="text-danger" aria-hidden="true">*</span>
                             </label>
                             <input
                                 id="name"
@@ -158,13 +113,13 @@
                             class="form-check-input"
                             @checked(old('is_active', true))
                         >
-                        <label for="is_active" class="form-check-label">Aktifkan mitra ini</label>
+                        <label for="is_active" class="form-check-label">Aktifkan vendor ini</label>
                     </div>
 
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ route('vendors.index') }}" class="btn btn-outline-secondary">Batal</a>
                         <button type="submit" class="btn btn-uam-cta">
-                            <i class="bi bi-save me-1" aria-hidden="true"></i>Simpan Mitra
+                            <i class="bi bi-save me-1" aria-hidden="true"></i>Simpan Vendor
                         </button>
                     </div>
                 </form>
@@ -172,4 +127,3 @@
         </div>
     </div>
 @endsection
-

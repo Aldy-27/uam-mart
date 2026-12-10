@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Master Vendor & Penitip')
-@section('page-title', 'Master Vendor & Penitip')
-@section('page-subtitle', 'Kelola pemasok barang Kopma (Vendor) dan mitra barang titipan (Penitip) secara terpisah')
+@section('title', 'Master Vendor')
+@section('page-title', 'Master Vendor')
+@section('page-subtitle', 'Daftar pemasok barang milik Kopma untuk Purchase Order (PO), GRN, dan Retur Vendor')
 
 @section('content')
     @php
@@ -13,13 +13,13 @@
         <div class="col-6 col-md-3">
             <div class="uam-card p-3">
                 <div class="small text-secondary fw-semibold">Vendor Aktif</div>
-                <div class="fs-4 fw-bold">{{ $summary['vendor_active'] }}</div>
+                <div class="fs-4 fw-bold">{{ $summary['active'] }}</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="uam-card p-3">
-                <div class="small text-secondary fw-semibold">Penitip Aktif</div>
-                <div class="fs-4 fw-bold">{{ $summary['penitip_active'] }}</div>
+                <div class="small text-secondary fw-semibold">Vendor Nonaktif</div>
+                <div class="fs-4 fw-bold text-secondary">{{ $summary['inactive'] }}</div>
             </div>
         </div>
     </div>
@@ -36,20 +36,12 @@
                             type="search"
                             value="{{ $search }}"
                             class="form-control form-control-sm"
-                            placeholder="Ketik kata kunci..."
+                            placeholder="Ketik kata kunci vendor..."
                             spellcheck="false"
                             enterkeyhint="search"
                         >
                     </div>
                     <div class="col-6 col-md-3">
-                        <label for="type-filter" class="form-label small fw-semibold mb-1">Jenis Mitra</label>
-                        <select id="type-filter" name="type" class="form-select form-select-sm">
-                            <option value="">Semua Jenis</option>
-                            <option value="{{ \App\Models\Vendor::TYPE_VENDOR }}" @selected($type === \App\Models\Vendor::TYPE_VENDOR)>Vendor (Pemasok PO)</option>
-                            <option value="{{ \App\Models\Vendor::TYPE_PENITIP }}" @selected($type === \App\Models\Vendor::TYPE_PENITIP)>Penitip (Konsinyasi)</option>
-                        </select>
-                    </div>
-                    <div class="col-6 col-md-2">
                         <label for="status-filter" class="form-label small fw-semibold mb-1">Status</label>
                         <select id="status-filter" name="status" class="form-select form-select-sm">
                             <option value="">Semua</option>
@@ -57,11 +49,19 @@
                             <option value="inactive" @selected($status === 'inactive')>Nonaktif</option>
                         </select>
                     </div>
-                    <div class="col-12 col-md-3 d-flex gap-2">
+                    <div class="col-6 col-md-2">
+                        <label for="per-page-filter" class="form-label small fw-semibold mb-1">Per Halaman</label>
+                        <select id="per-page-filter" name="per_page" class="form-select form-select-sm">
+                            @foreach ([10, 15, 25, 50] as $size)
+                                <option value="{{ $size }}" @selected(($perPage ?? 10) === $size)>{{ $size }} data</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-auto d-flex gap-2">
                         <button type="submit" class="btn btn-uam-primary btn-sm">
                             <i class="bi bi-search me-1" aria-hidden="true"></i>Filter
                         </button>
-                        @if ($search !== '' || $type !== '' || $status !== '')
+                        @if ($search !== '' || $status !== '' || ($perPage ?? 10) !== 10)
                             <a href="{{ route('vendors.index') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
                         @endif
                     </div>
@@ -71,7 +71,7 @@
             @if ($canManage)
                 <div>
                     <a href="{{ route('vendors.create') }}" class="btn btn-uam-cta">
-                        <i class="bi bi-plus-circle-fill me-1" aria-hidden="true"></i>Tambah Mitra
+                        <i class="bi bi-plus-circle-fill me-1" aria-hidden="true"></i>Tambah Vendor
                     </a>
                 </div>
             @endif
@@ -82,8 +82,7 @@
                 <thead class="table-light">
                     <tr>
                         <th scope="col">Kode</th>
-                        <th scope="col">Nama Mitra</th>
-                        <th scope="col">Jenis</th>
+                        <th scope="col">Nama Vendor</th>
                         <th scope="col">WhatsApp</th>
                         <th scope="col">Status</th>
                         <th scope="col" class="text-end">Aksi</th>
@@ -98,14 +97,7 @@
                                     {{ $vendor->name }}
                                 </a>
                                 @if ($vendor->address)
-                                    <div class="small text-secondary text-truncate" style="max-width: 280px;">{{ $vendor->address }}</div>
-                                @endif
-                            </td>
-                            <td>
-                                @if ($vendor->type === \App\Models\Vendor::TYPE_VENDOR)
-                                    <span class="badge badge-uam-sage">Vendor</span>
-                                @else
-                                    <span class="badge badge-uam-yellow">Penitip</span>
+                                    <div class="small text-secondary text-truncate" style="max-width: 320px;">{{ $vendor->address }}</div>
                                 @endif
                             </td>
                             <td class="text-nowrap">{{ $vendor->whatsapp ?? '—' }}</td>
@@ -142,8 +134,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-secondary py-4">
-                                Belum ada data vendor atau penitip.
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                Belum ada data vendor.
                             </td>
                         </tr>
                     @endforelse
@@ -151,11 +143,6 @@
             </table>
         </div>
 
-        @if ($vendors->hasPages())
-            <div class="mt-3">
-                {{ $vendors->links() }}
-            </div>
-        @endif
+        @include('layouts.partials.pagination', ['paginator' => $vendors])
     </div>
 @endsection
-

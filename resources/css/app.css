@@ -239,3 +239,18 @@ textarea:focus-visible {
     height: 4px;
     background: linear-gradient(90deg, var(--uam-yellow) 0%, var(--uam-orange) 100%);
 }
+
+/* Pagination */
+.uam-pagination-links .pagination {
+    margin-bottom: 0;
+}
+
+.pagination .page-link {
+    color: var(--uam-sage-deeper);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--uam-sage-dark);
+    border-color: var(--uam-sage-dark);
+    color: #FFFFFF;
+}

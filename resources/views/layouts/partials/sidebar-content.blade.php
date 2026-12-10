@@ -36,7 +36,13 @@
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('vendors.*') ? 'active' : '' }}" href="{{ route('vendors.index') }}">
                 <i class="bi bi-truck" aria-hidden="true"></i>
-                <span>Vendor &amp; Penitip</span>
+                <span>Master Vendor</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('consignors.*') ? 'active' : '' }}" href="{{ route('consignors.index') }}">
+                <i class="bi bi-person-badge" aria-hidden="true"></i>
+                <span>Master Penitip</span>
             </a>
         </li>
         <li class="nav-item">

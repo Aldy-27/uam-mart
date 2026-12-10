@@ -27,6 +27,7 @@ class ProductController extends Controller
         $ownership = (string) $request->query('ownership', '');
         $categoryId = (string) $request->query('category_id', '');
         $status = (string) $request->query('status', '');
+        $perPage = $this->resolvePerPage($request);
 
         $products = Product::query()
             ->with(['category', 'consignor'])
@@ -57,7 +58,7 @@ class ProductController extends Controller
             ->orderByDesc('is_active')
             ->orderBy('ownership_type')
             ->orderBy('name')
-            ->paginate(12)
+            ->paginate($perPage)
             ->withQueryString();
 
         $categories = Category::query()->orderBy('name')->get();
@@ -79,6 +80,7 @@ class ProductController extends Controller
             'ownership' => $ownership,
             'categoryId' => $categoryId,
             'status' => $status,
+            'perPage' => $perPage,
             'summary' => $summary,
         ]);
     }

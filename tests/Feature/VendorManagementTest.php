@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Product;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,13 +11,12 @@ class VendorManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_kasir_can_create_edit_and_toggle_vendors_and_consignors(): void
+    public function test_admin_kasir_can_create_edit_and_toggle_vendors(): void
     {
         $admin = User::factory()->adminKasir()->create();
 
         $this->actingAs($admin)
             ->post(route('vendors.store'), [
-                'type' => Vendor::TYPE_VENDOR,
                 'name' => 'PT Maju Bersama',
                 'whatsapp' => '081234567890',
                 'is_active' => '1',
@@ -30,15 +28,14 @@ class VendorManagementTest extends TestCase
         $this->assertSame(Vendor::TYPE_VENDOR, $vendor->type);
 
         $this->actingAs($admin)
-            ->post(route('vendors.store'), [
-                'type' => Vendor::TYPE_PENITIP,
-                'name' => 'Kue Ibu Rina',
+            ->put(route('vendors.update', $vendor), [
+                'code' => 'VND-001',
+                'name' => 'PT Maju Bersama Nusantara',
                 'is_active' => '1',
             ])
             ->assertRedirect(route('vendors.index'));
 
-        $penitip = Vendor::query()->where('name', 'Kue Ibu Rina')->firstOrFail();
-        $this->assertSame('PNT-001', $penitip->code);
+        $this->assertSame('PT Maju Bersama Nusantara', $vendor->fresh()->name);
 
         $this->actingAs($admin)
             ->patch(route('vendors.toggle-status', $vendor))
@@ -61,45 +58,54 @@ class VendorManagementTest extends TestCase
         $this->actingAs($pemilik)->get(route('vendors.show', $vendor))->assertOk();
         $this->actingAs($pemilik)->get(route('vendors.create'))->assertForbidden();
         $this->actingAs($pemilik)->post(route('vendors.store'), [
-            'type' => Vendor::TYPE_VENDOR,
             'name' => 'Ilegal',
         ])->assertForbidden();
         $this->actingAs($pemilik)->patch(route('vendors.toggle-status', $vendor))->assertForbidden();
     }
 
-    public function test_cannot_change_vendor_type_when_already_used_by_product(): void
+    public function test_vendor_routes_isolate_consignors_and_support_pagination(): void
     {
         $admin = User::factory()->adminKasir()->create();
+
         $penitip = Vendor::query()->create([
             'code' => 'PNT-001',
             'type' => Vendor::TYPE_PENITIP,
-            'name' => 'Penitip Aktif',
+            'name' => 'Penitip Rahasia',
             'is_active' => true,
         ]);
 
-        Product::query()->create([
-            'code' => 'TTP-001',
-            'name' => 'Risoles',
-            'unit' => 'pcs',
-            'ownership_type' => Product::OWNERSHIP_TITIPAN,
-            'consignor_id' => $penitip->id,
-            'consignment_price' => 2000,
-            'selling_price' => 2500,
-            'stock' => 0,
-            'min_stock' => 0,
-            'is_active' => true,
-        ]);
+        for ($i = 1; $i <= 12; $i++) {
+            Vendor::query()->create([
+                'code' => sprintf('VND-%03d', $i),
+                'type' => Vendor::TYPE_VENDOR,
+                'name' => sprintf('Vendor %02d', $i),
+                'is_active' => true,
+            ]);
+        }
+
+        // Penitip is not shown on /vendors and returns 404 on /vendors/{id}
+        $this->actingAs($admin)
+            ->get(route('vendors.index'))
+            ->assertOk()
+            ->assertDontSee('Penitip Rahasia')
+            ->assertSee('Halaman <strong>1</strong> dari <strong>2</strong>', false);
 
         $this->actingAs($admin)
-            ->put(route('vendors.update', $penitip), [
-                'code' => 'PNT-001',
-                'type' => Vendor::TYPE_VENDOR,
-                'name' => 'Penitip Aktif',
-                'is_active' => '1',
-            ])
-            ->assertSessionHas('error');
+            ->get(route('vendors.show', $penitip))
+            ->assertNotFound();
 
-        $this->assertSame(Vendor::TYPE_PENITIP, $penitip->fresh()->type);
+        // Page 2 shows remaining 2 vendors
+        $this->actingAs($admin)
+            ->get(route('vendors.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Vendor 11')
+            ->assertSee('Vendor 12');
+
+        // Custom per_page=15 fits all 12 vendors on page 1
+        $this->actingAs($admin)
+            ->get(route('vendors.index', ['per_page' => 15]))
+            ->assertOk()
+            ->assertSee('Halaman <strong>1</strong> dari <strong>1</strong>', false)
+            ->assertSee('Vendor 12');
     }
 }
-

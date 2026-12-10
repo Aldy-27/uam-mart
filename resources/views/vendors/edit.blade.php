@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Ubah Mitra')
-@section('page-title', 'Ubah Data '.$vendor->typeLabel())
+@section('title', 'Ubah Vendor')
+@section('page-title', 'Ubah Data Vendor')
 @section('page-subtitle', $vendor->name)
 
 @section('content')
@@ -12,62 +12,9 @@
                     @csrf
                     @method('PUT')
 
-                    <fieldset class="mb-3">
-                        <legend class="form-label fw-semibold fs-6 mb-2">
-                            Jenis Mitra <span class="text-danger" aria-hidden="true">*</span>
-                        </legend>
-
-                        @if ($hasUsageHistory)
-                            <input type="hidden" name="type" value="{{ $vendor->type }}">
-                            <div class="alert alert-light border small mb-0">
-                                Jenis mitra dikunci sebagai <strong>{{ $vendor->typeLabel() }}</strong> karena sudah memiliki produk atau riwayat transaksi.
-                            </div>
-                        @else
-                            <div class="row g-2">
-                                <div class="col-12 col-md-6">
-                                    <div class="form-check border rounded p-3 ps-5 h-100">
-                                        <input
-                                            id="type_vendor"
-                                            name="type"
-                                            type="radio"
-                                            value="{{ \App\Models\Vendor::TYPE_VENDOR }}"
-                                            class="form-check-input"
-                                            @checked(old('type', $vendor->type) === \App\Models\Vendor::TYPE_VENDOR)
-                                            required
-                                        >
-                                        <label for="type_vendor" class="form-check-label d-block">
-                                            <span class="fw-semibold d-block">Vendor (Pemasok Kopma)</span>
-                                            <span class="small text-secondary">Dipakai untuk PO, GRN, dan Retur Vendor.</span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div class="col-12 col-md-6">
-                                    <div class="form-check border rounded p-3 ps-5 h-100">
-                                        <input
-                                            id="type_penitip"
-                                            name="type"
-                                            type="radio"
-                                            value="{{ \App\Models\Vendor::TYPE_PENITIP }}"
-                                            class="form-check-input"
-                                            @checked(old('type', $vendor->type) === \App\Models\Vendor::TYPE_PENITIP)
-                                            required
-                                        >
-                                        <label for="type_penitip" class="form-check-label d-block">
-                                            <span class="fw-semibold d-block">Penitip (Barang Titipan)</span>
-                                            <span class="small text-secondary">Dipakai untuk Penerimaan, Setoran, dan Retur Titipan.</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
-                        @error('type')
-                            <div class="text-danger small mt-1">{{ $message }}</div>
-                        @enderror
-                    </fieldset>
-
                     <div class="row g-3 mb-3">
                         <div class="col-12 col-md-4">
-                            <label for="code" class="form-label fw-semibold">Kode</label>
+                            <label for="code" class="form-label fw-semibold">Kode Vendor</label>
                             <input
                                 id="code"
                                 name="code"
@@ -85,7 +32,7 @@
 
                         <div class="col-12 col-md-8">
                             <label for="name" class="form-label fw-semibold">
-                                Nama Vendor / Penitip <span class="text-danger" aria-hidden="true">*</span>
+                                Nama Vendor <span class="text-danger" aria-hidden="true">*</span>
                             </label>
                             <input
                                 id="name"
@@ -162,7 +109,7 @@
                             class="form-check-input"
                             @checked(old('is_active', $vendor->is_active))
                         >
-                        <label for="is_active" class="form-check-label">Status mitra aktif</label>
+                        <label for="is_active" class="form-check-label">Status vendor aktif</label>
                     </div>
 
                     <div class="d-flex justify-content-end gap-2">
@@ -176,4 +123,3 @@
         </div>
     </div>
 @endsection
-
